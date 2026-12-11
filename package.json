@@ -1,0 +1,17 @@
+{
+  "name": "sun-catcher-studio",
+  "private": true,
+  "type": "module",
+  "description": "Sun Catcher Snap Frame for single-color printers, by Sun Catcher Studio.",
+  "scripts": {
+    "samples": "node scripts/make-samples.mjs",
+    "verify": "node scripts/verify-sample.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "fflate": "0.8.4",
+    "manifold-3d": "4.0.0",
+    "pdf-lib": "1.17.1",
+    "pngjs": "7.0.0"
+  }
+}

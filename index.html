@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sun Catcher Snap Frame</title>
+  <meta name="description" content="Sun Catcher Snap Frame for single-color printers, by Sun Catcher Studio.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="36" height="36">
+      <div>
+        <h1>Sun Catcher Snap Frame</h1>
+        <p class="subtitle">for single-color printers</p>
+        <p class="byline">by Sun Catcher Studio</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <section>
+        <h2>1. Picture</h2>
+        <label class="drop" id="drop">
+          <input id="file" type="file" accept="image/png,image/jpeg,image/webp">
+          <span class="drop-title">Drop a stained-glass picture</span>
+          <span class="drop-hint">PNG or JPG. Dark lines are the lead. Flat colors are the panes.</span>
+        </label>
+        <div class="row">
+          <button type="button" id="sample-rose" class="ghost">Rose window</button>
+          <button type="button" id="sample-hills" class="ghost">Sunny hills</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Size and shape</h2>
+        <div class="shapes" id="shapes">
+          <button type="button" data-shape="circle" class="on">Circle</button>
+          <button type="button" data-shape="rect">Rectangle</button>
+          <button type="button" data-shape="oval">Oval</button>
+          <button type="button" data-shape="art">Follow the art</button>
+        </div>
+        <div class="fields">
+          <label>Width
+            <input id="width" type="number" min="3" max="14" step="0.1" value="6">
+          </label>
+          <label id="height-label">Height
+            <input id="height" type="number" min="3" max="14" step="0.1" value="6">
+          </label>
+          <div class="units" id="units">
+            <button type="button" data-unit="in" class="on">in</button>
+            <button type="button" data-unit="mm">mm</button>
+          </div>
+        </div>
+        <label class="slider">Border
+          <input id="border" type="range" min="7.5" max="12" step="0.5" value="8">
+          <span id="border-val">8 mm</span>
+        </label>
+        <label class="check"><input id="loop" type="checkbox" checked> Hanging loop at the top</label>
+      </section>
+
+      <section>
+        <h2>3. Simplify</h2>
+        <label class="slider">Colors
+          <input id="colors" type="range" min="2" max="8" step="1" value="6">
+          <span id="colors-val">6</span>
+        </label>
+        <label class="slider">Detail
+          <input id="detail" type="range" min="0" max="1" step="0.05" value="0.7">
+          <span id="detail-val">Finer</span>
+        </label>
+        <p class="hint" id="detail-hint">Bolder keeps wide panes and thick lead. Finer keeps more of the picture, never thinner than the printable minimum.</p>
+        <label class="slider">Line darkness
+          <input id="black" type="range" min="40" max="160" step="5" value="90">
+          <span id="black-val">90</span>
+        </label>
+      </section>
+
+      <section>
+        <h2>4. Filaments</h2>
+        <p class="hint">One color per plate. Pick translucent for a glow, or solid if that pane should block the light. Your list stays in this browser.</p>
+        <div class="lead-row">
+          <span>Lead</span>
+          <button type="button" id="lead-btn" class="swatch-btn"></button>
+        </div>
+        <div id="groups" class="groups"></div>
+        <div class="row">
+          <button type="button" id="open-mine" class="ghost">My filaments</button>
+          <a id="find-profiles" class="ghost link" href="https://3dfilamentprofiles.com/filaments?search=translucent%20PLA" target="_blank" rel="noopener">Find on 3DFilamentProfiles</a>
+        </div>
+        <p class="hint">Their site opens in a new tab. Paste the hex, name, and TD you find into My filaments. The licensed API does not allow a web page to search it directly.</p>
+      </section>
+
+      <section>
+        <h2>5. Download</h2>
+        <label>Project name
+          <input id="name" type="text" value="Rose_Window" maxlength="40">
+        </label>
+        <button type="button" id="download" class="primary" disabled>Download print files</button>
+        <p class="status" id="status">Loading the studio…</p>
+        <div id="report" class="report" hidden></div>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="tabs">
+        <button type="button" id="tab-room" class="on">Room side</button>
+        <button type="button" id="tab-map">Pane map</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="view" width="900" height="900"></canvas>
+        <p id="caption">Upload a picture, or try a sample.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="picker">
+    <form method="dialog" id="picker-form">
+      <header>
+        <h3 id="picker-title">Choose a filament</h3>
+        <button type="button" id="picker-close" class="ghost">Close</button>
+      </header>
+      <h4>Translucent</h4>
+      <div id="pick-trans" class="swatches"></div>
+      <h4>Solid</h4>
+      <div id="pick-solid" class="swatches"></div>
+      <h4>My filaments</h4>
+      <div id="pick-mine" class="swatches"></div>
+      <label class="custom">Custom hex
+        <input id="custom-hex" type="color" value="#88aacc">
+        <select id="custom-finish">
+          <option value="translucent">Translucent</option>
+          <option value="solid">Solid</option>
+        </select>
+        <button type="button" id="custom-use" class="ghost">Use this color</button>
+      </label>
+    </form>
+  </dialog>
+
+  <dialog id="mine">
+    <form id="mine-form">
+      <header>
+        <h3>My filaments</h3>
+        <button type="button" id="mine-close" class="ghost">Close</button>
+      </header>
+      <p class="hint">Saved only in this browser. Add a color you own, or one you looked up. Nothing here is tied to a brand catalog.</p>
+      <ul id="mine-list"></ul>
+      <div class="mine-add">
+        <input id="mine-brand" placeholder="Brand" maxlength="40">
+        <input id="mine-name" placeholder="Color name" maxlength="40" required>
+        <input id="mine-hex" type="color" value="#d64545">
+        <select id="mine-finish">
+          <option value="translucent">Translucent</option>
+          <option value="solid">Solid</option>
+        </select>
+        <input id="mine-td" type="number" min="0" max="200" step="0.1" placeholder="TD mm">
+        <button type="submit" class="primary">Add</button>
+      </div>
+      <div class="row">
+        <button type="button" id="mine-export" class="ghost">Export JSON</button>
+        <label class="ghost file-btn">Import JSON
+          <input id="mine-import" type="file" accept="application/json">
+        </label>
+        <a class="ghost link" href="https://3dfilamentprofiles.com/" target="_blank" rel="noopener">Open 3DFilamentProfiles</a>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
